@@ -1,0 +1,31 @@
+https://github.com/redbox-xk/CryptId/tree/main
+How does the app look and feel? Does everything work as expected?
+Make it as a crypto messenger no trace
+Got it — completely rebuilding as an ephemeral encrypted messenger. Let me read the keyboard reference first since this is a chat app.
+Let me check the logs and also start rebuilding the app simultaneously:
+The frontend crashed due to a temp directory issue. I'll rebuild the entire app as a secure ephemeral messenger, replacing all cryptid content. Let me do it all now:
+Good. Now let me delete the old cryptid files and write all the new messenger files in one sweep:
+Now write all new files in parallel:
+Now let me write all the screens simultaneously:
+Now let me update the project docs and restart the frontend:
+Both workflows running. Let me check the logs for any errors:
+App bundled cleanly in 2.2 seconds with no errors. Let me run automated testing to verify everything works:
+All tests passed. Here's what was verified:
+
+PIN lock screen with keypad and shake animation on wrong entry
+Default PIN 1234 unlocks correctly
+New encrypted channel creation with contact name and burn timer selection
+Chat screen with messages showing live burn countdown timers
+Auto-replies from the contact
+Conversations list with last message preview and burn badge
+Settings screen with stats, passcode change, and wipe-all options
+CryptId is fully built as a zero-trace encrypted messenger with:
+
+PIN lock screen — 4-digit keypad with shake on wrong entry (default: 1234)
+Encrypted channels — create conversations with a contact name and self-destruct timer (30s / 1m / 5m / 1h / 24h / Never)
+Self-destructing messages — live countdown shown on each bubble, purged automatically when timer expires
+Burn controls — burn all messages in a channel or delete the entire channel
+Settings — change passcode, lock app, wipe all data, protocol info
+Dark navy theme — cyan/green security aesthetic throughout
+The app is ready to publish whenever you're ready. Scan the QR code from the URL bar to test it on your phone via Expo Go.
+You've reached your daily free quota limit. It will reset at 12:00 AM UTC.
