@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/dna-website/"
+title = "DNA Messenger — Architecture"
+version = "1.0.0"
+id = "artifacts/dna-website"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 23832
+name = "web"
+paths = ["/dna-website/"]
+
+[services.development]
+run = "pnpm --filter @workspace/dna-website run dev"
+
+[services.env]
+PORT = "23832"
+BASE_PATH = "/dna-website/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/dna-website", "run", "build"]
+publicDir = "artifacts/dna-website/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
