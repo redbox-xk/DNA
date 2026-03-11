@@ -1,96 +1,99 @@
-# Workspace
+# DNA Messenger
 
-## Overview
+A real-time encrypted mobile messenger app called **DNA** (Decentralized Network Access) built with Expo (React Native), Express (WebSocket), and PostgreSQL.
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+## Architecture
 
-## Stack
-
-- **Monorepo tool**: pnpm workspaces
-- **Node.js version**: 24
-- **Package manager**: pnpm
-- **TypeScript version**: 5.9
-- **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
-
-## Structure
-
-```text
-artifacts-monorepo/
-├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
-├── lib/                    # Shared libraries
-│   ├── api-spec/           # OpenAPI spec + Orval codegen config
-│   ├── api-client-react/   # Generated React Query hooks
-│   ├── api-zod/            # Generated Zod schemas from OpenAPI
-│   └── db/                 # Drizzle ORM schema + DB connection
-├── scripts/                # Utility scripts (single workspace package)
-│   └── src/                # Individual .ts scripts, run via `pnpm --filter @workspace/scripts run <script>`
-├── pnpm-workspace.yaml     # pnpm workspace (artifacts/*, lib/*, lib/integrations/*, scripts)
-├── tsconfig.base.json      # Shared TS options (composite, bundler resolution, es2022)
-├── tsconfig.json           # Root TS project references
-└── package.json            # Root package with hoisted devDeps
+```
+pnpm monorepo
+├── artifacts/
+│   ├── cryptid/           # Expo mobile app (DNA branding, white design)
+│   └── api-server/        # Express HTTP + WebSocket backend
+├── lib/
+│   ├── db/                # Drizzle ORM schema + PostgreSQL
+│   ├── api-spec/          # OpenAPI spec + codegen (orval)
+│   ├── api-client-react/  # Generated React Query hooks
+│   └── api-zod/           # Generated Zod validators
+└── scripts/               # Migration scripts
 ```
 
-## TypeScript & Composite Projects
+## Features
 
-Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references. This means:
+- **User Auth**: Register with username + password → receive one-time recovery key (.txt download)
+- **No duplicate usernames**: DB unique constraint + backend 409 check
+- **JWT auth**: 30-day tokens, stored in AsyncStorage
+- **Friend request system**: Send request → recipient approves/declines → conversation created
+- **Real-time messaging**: WebSocket server (`/api/ws?token=...`) broadcasts messages instantly
+- **Online presence**: WebSocket connection tracking, live online user count
+- **Typing indicators**: Real-time typing events over WebSocket
+- **DNA white design**: White/light UI, DNA helix animation on auth screens, A/T/G/C nucleotide color scheme (green/red/blue/gold)
+- **Works over any network**: HTTP + WebSocket work over WiFi, mobile data, GPRS
 
-- **Always typecheck from the root** — run `pnpm run typecheck` (which runs `tsc --build --emitDeclarationOnly`). This builds the full dependency graph so that cross-package imports resolve correctly. Running `tsc` inside a single package will fail if its dependencies haven't been built yet.
-- **`emitDeclarationOnly`** — we only emit `.d.ts` files during typecheck; actual JS bundling is handled by esbuild/tsx/vite...etc, not `tsc`.
-- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in its `references` array. `tsc --build` uses this to determine build order and skip up-to-date packages.
+## Backend Routes
 
-## Root Scripts
+- `POST /api/auth/register` — Create account, returns JWT + recovery key (plaintext, one-time)
+- `POST /api/auth/login` — Returns JWT
+- `POST /api/auth/recover` — Reset password using recovery key
+- `GET /api/users` — Search users by username
+- `GET /api/users/me` — Current user profile
+- `GET /api/users/online` — Online count + total users
+- `GET /api/requests` — Incoming/outgoing chat requests
+- `POST /api/requests` — Send chat request
+- `PUT /api/requests/:id` — Accept or decline request
+- `GET /api/conversations` — List accepted conversations
+- `GET /api/conversations/:id/messages` — Message history
+- `POST /api/conversations/:id/messages` — Send message
 
-- `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
-- `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
+## WebSocket Events (from server)
 
-## Packages
+- `connected` — Connection confirmed
+- `presence` — Online count + online user IDs broadcast
+- `new_message` — Real-time message delivery
+- `chat_request` — Incoming chat request notification
+- `request_response` — Chat request accepted/declined notification
+- `typing` — Typing indicator from other user
 
-### `artifacts/api-server` (`@workspace/api-server`)
+## Database Schema
 
-Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
+- `users`: id, username (unique), password_hash, recovery_key_hash, created_at, last_seen
+- `chat_requests`: id, from_user_id, to_user_id, status (pending/accepted/declined)
+- `conversations`: id, user1_id, user2_id, created_at
+- `messages`: id, conversation_id, sender_id, content, created_at, read_at
 
-- Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
-- Depends on: `@workspace/db`, `@workspace/api-zod`
-- `pnpm --filter @workspace/api-server run dev` — run the dev server
-- `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
-- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
+## DNA Color System
 
-### `lib/db` (`@workspace/db`)
+- **A** (Adenine) = Green `#22C55E`
+- **T** (Thymine) = Red `#EF4444`
+- **G** (Guanine) = Blue `#3B82F6`
+- **C** (Cytosine) = Gold `#F59E0B`
 
-Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client instance and schema models.
+## Expo App Structure
 
-- `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
-- `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
-- `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
-- Exports: `.` (pool, db, schema), `./schema` (schema only)
+```
+artifacts/cryptid/
+├── app/
+│   ├── _layout.tsx         # Root stack (auth providers, fonts)
+│   ├── index.tsx           # Auth redirect
+│   ├── login.tsx           # Login + account recovery
+│   ├── register.tsx        # Register + recovery key download
+│   ├── (tabs)/
+│   │   ├── _layout.tsx     # Tab navigation (Chats / Requests / People)
+│   │   ├── index.tsx       # Conversations list + online count
+│   │   ├── requests.tsx    # Pending chat requests
+│   │   └── discover.tsx    # User search + send requests
+│   └── chat/[id].tsx       # Real-time chat screen
+├── context/
+│   ├── AuthContext.tsx     # JWT + user state (AsyncStorage)
+│   └── SocketContext.tsx   # WebSocket connection + event dispatch
+├── components/
+│   ├── DNAHelix.tsx        # Animated DNA double helix component
+│   └── ErrorBoundary.tsx   # React error boundary
+└── constants/
+    └── colors.ts           # DNA color system + theme tokens
+```
 
-Production migrations are handled by Replit when publishing. In development, we just use `pnpm --filter @workspace/db run push`, and we fallback to `pnpm --filter @workspace/db run push-force`.
+## Environment
 
-### `lib/api-spec` (`@workspace/api-spec`)
-
-Owns the OpenAPI 3.1 spec (`openapi.yaml`) and the Orval config (`orval.config.ts`). Running codegen produces output into two sibling packages:
-
-1. `lib/api-client-react/src/generated/` — React Query hooks + fetch client
-2. `lib/api-zod/src/generated/` — Zod schemas
-
-Run codegen: `pnpm --filter @workspace/api-spec run codegen`
-
-### `lib/api-zod` (`@workspace/api-zod`)
-
-Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used by `api-server` for response validation.
-
-### `lib/api-client-react` (`@workspace/api-client-react`)
-
-Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
-
-### `scripts` (`@workspace/scripts`)
-
-Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+- `DATABASE_URL` — PostgreSQL connection string (auto-provisioned)
+- `JWT_SECRET` — JWT signing secret (optional, has fallback)
+- `PORT` — Auto-assigned by Replit per artifact

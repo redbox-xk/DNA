@@ -10,11 +10,12 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { View, ActivityIndicator } from "react-native";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { AppProvider } from "@/context/AppContext";
+import { AuthProvider } from "@/context/AuthContext";
+import { SocketProvider } from "@/context/SocketContext";
 import { COLORS } from "@/constants/colors";
 
 SplashScreen.preventAutoHideAsync();
@@ -31,9 +32,13 @@ function RootLayoutNav() {
       }}
     >
       <Stack.Screen name="index" />
-      <Stack.Screen name="chat/[id]" />
-      <Stack.Screen name="new-channel" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
-      <Stack.Screen name="settings" />
+      <Stack.Screen name="login" />
+      <Stack.Screen name="register" />
+      <Stack.Screen name="(tabs)" options={{ animation: "none" }} />
+      <Stack.Screen
+        name="chat/[id]"
+        options={{ animation: "slide_from_right" }}
+      />
     </Stack>
   );
 }
@@ -52,19 +57,34 @@ export default function RootLayout() {
     }
   }, [fontsLoaded, fontError]);
 
-  if (!fontsLoaded && !fontError) return null;
+  if (!fontsLoaded && !fontError) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: COLORS.bg,
+        }}
+      >
+        <ActivityIndicator color={COLORS.primary} />
+      </View>
+    );
+  }
 
   return (
     <SafeAreaProvider>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <AppProvider>
-            <GestureHandlerRootView style={{ flex: 1, backgroundColor: COLORS.bg }}>
-              <KeyboardProvider>
+          <AuthProvider>
+            <GestureHandlerRootView
+              style={{ flex: 1, backgroundColor: COLORS.bg }}
+            >
+              <SocketProvider>
                 <RootLayoutNav />
-              </KeyboardProvider>
+              </SocketProvider>
             </GestureHandlerRootView>
-          </AppProvider>
+          </AuthProvider>
         </QueryClientProvider>
       </ErrorBoundary>
     </SafeAreaProvider>

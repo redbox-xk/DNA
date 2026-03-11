@@ -1,23 +1,24 @@
 {
   "expo": {
-    "name": "CryptId",
+    "name": "DNA",
     "slug": "cryptid",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "cryptid",
-    "userInterfaceStyle": "dark",
+    "scheme": "dna",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#050D1E"
+      "backgroundColor": "#FFFFFF"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.dna.messenger"
     },
     "android": {
-      "backgroundColor": "#050D1E"
+      "backgroundColor": "#FFFFFF"
     },
     "web": {
       "favicon": "./assets/images/icon.png"
@@ -30,7 +31,8 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-file-system"
     ],
     "experiments": {
       "typedRoutes": true,

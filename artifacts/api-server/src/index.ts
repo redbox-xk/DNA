@@ -1,4 +1,6 @@
-import app from "./app";
+import http from "http";
+import app from "./app.js";
+import { setupWebSocket } from "./lib/websocket.js";
 
 const rawPort = process.env["PORT"];
 
@@ -14,6 +16,10 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-app.listen(port, () => {
-  console.log(`Server listening on port ${port}`);
+const server = http.createServer(app);
+setupWebSocket(server);
+
+server.listen(port, () => {
+  console.log(`DNA Server listening on port ${port}`);
+  console.log(`WebSocket available at ws://localhost:${port}/ws`);
 });

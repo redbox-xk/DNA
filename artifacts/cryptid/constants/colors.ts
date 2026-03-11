@@ -1,49 +1,41 @@
-const NAVY = "#050D1E";
-const NAVY_CARD = "#0A1628";
-const NAVY_BORDER = "#1A2A42";
-const CYAN = "#00D4FF";
-const CYAN_DIM = "#00A8CC";
-const GREEN = "#00FF88";
-const GREEN_DIM = "#00CC6A";
-const TEXT_PRIMARY = "#FFFFFF";
-const TEXT_SECONDARY = "#8899AA";
-const TEXT_DIM = "#445566";
+export const DNA = {
+  A: "#22C55E",   // Adenine — green
+  T: "#EF4444",   // Thymine — red
+  G: "#3B82F6",   // Guanine — blue
+  C: "#F59E0B",   // Cytosine — gold
+};
 
 export const COLORS = {
-  bg: NAVY,
-  bgCard: NAVY_CARD,
-  bgElevated: "#0E1E35",
-  border: NAVY_BORDER,
-  borderDim: "#0F1E30",
-  cyan: CYAN,
-  cyanDim: CYAN_DIM,
-  green: GREEN,
-  greenDim: GREEN_DIM,
-  red: "#FF4466",
-  orange: "#FF8C42",
-  text: TEXT_PRIMARY,
-  textSecondary: TEXT_SECONDARY,
-  textDim: TEXT_DIM,
-  accent: CYAN,
-  accentAlt: GREEN,
-  bubble: {
-    outgoing: "#003355",
-    incoming: "#0A1628",
-  },
-  pin: {
-    dot: CYAN,
-    dotEmpty: NAVY_BORDER,
-    key: NAVY_CARD,
-    keyText: TEXT_PRIMARY,
-  },
+  bg: "#FFFFFF",
+  bgCard: "#F8FAFC",
+  bgElevated: "#F1F5F9",
+  border: "#E2E8F0",
+  borderLight: "#F1F5F9",
+
+  primary: "#3B82F6",
+  primaryLight: "#EFF6FF",
+  primaryDark: "#1D4ED8",
+
+  success: "#22C55E",
+  error: "#EF4444",
+  warning: "#F59E0B",
+
+  text: "#0F172A",
+  textSecondary: "#64748B",
+  textDim: "#94A3B8",
+
+  online: "#22C55E",
+  offline: "#94A3B8",
+
+  dna: DNA,
 };
 
 export default {
   light: {
-    text: TEXT_PRIMARY,
-    background: NAVY,
-    tint: CYAN,
-    tabIconDefault: TEXT_SECONDARY,
-    tabIconSelected: CYAN,
+    text: COLORS.text,
+    background: COLORS.bg,
+    tint: COLORS.primary,
+    tabIconDefault: COLORS.textDim,
+    tabIconSelected: COLORS.primary,
   },
 };
